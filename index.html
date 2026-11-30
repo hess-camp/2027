@@ -140,8 +140,8 @@
       .grid { display: grid; gap: 0.9rem; margin-top: 0.9rem; }
       label, .field-label { display: block; font-weight: 500; margin-bottom: 0.3rem; }
       .req { color: var(--orange); margin-left: 0.15rem; }
-      input, select, button { font: inherit; }
-      input, select {
+      input, select, textarea, button { font: inherit; }
+      input, select, textarea {
         width: 100%;
         min-height: 3rem;
         padding: 0.45rem 0.85rem;
@@ -150,7 +150,13 @@
         background: #fff;
         color: var(--ink);
       }
-      input:focus, select:focus { outline: 3px solid rgba(196, 83, 12, 0.28); border-color: #c4530c; }
+      textarea {
+        min-height: 6.2rem;
+        padding: 0.7rem 0.85rem;
+        line-height: 1.55;
+        resize: vertical;
+      }
+      input:focus, select:focus, textarea:focus { outline: 3px solid rgba(196, 83, 12, 0.28); border-color: #c4530c; }
       .error { margin: 0.3rem 0 0; color: var(--danger); }
       .banner {
         margin: 0;
@@ -202,7 +208,7 @@
       .choices.two { grid-template-columns: 1fr 1fr; }
       .choice {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 0.7rem;
         min-height: 3.1rem;
         padding: 0.55rem 0.75rem;
@@ -211,7 +217,8 @@
         background: #fff;
         cursor: pointer;
       }
-      .choice input { width: 1.15rem; height: 1.15rem; min-height: 0; accent-color: var(--delft); }
+      .choice input { width: 1.15rem; height: 1.15rem; min-height: 0; margin-top: 0.2rem; flex-shrink: 0; accent-color: var(--delft); }
+      .choice-text { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
       .choice:has(input:checked) { border-color: var(--orange); background: #fff4ea; }
       .choice.opt-nl:has(input:checked) { border-color: var(--orange); background: #fff4ea; }
       .choice.opt-sg:has(input:checked) { border-color: var(--sg-red); background: #fff1f3; }
@@ -245,6 +252,7 @@
       .result p { margin: 0.2rem 0 0; }
       .alias { margin-left: 0.45rem; color: var(--delft); font-weight: 400; }
       footer { text-align: center; color: var(--muted); padding: 0.5rem 0 2.2rem; }
+      .footer-credit { margin: 0.7rem 0 0; color: #8a8176; font-size: 0.92rem; letter-spacing: 0.02em; }
       .sr-only {
         position: absolute;
         width: 1px;
@@ -272,31 +280,50 @@
       }
       .modal-dialog {
         position: relative;
-        width: min(36rem, 100%);
-        max-height: min(88vh, 40rem);
-        overflow: auto;
+        width: min(38rem, 100%);
+        max-height: min(88vh, 44rem);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
         background: var(--paper);
         border-radius: 1.15rem 1.15rem 0.7rem 0.7rem;
         padding: 1.25rem 1.15rem 1.2rem;
         box-shadow: 0 16px 40px rgba(28, 36, 48, 0.22);
       }
-      .modal-dialog h2 { margin: 0; color: var(--delft); font-size: 1.45rem; }
-      .confirm-meta { margin: 0.7rem 0 0; color: var(--muted); }
-      .confirm-list { list-style: none; margin: 0.9rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+      .modal-dialog h2 { margin: 0; color: var(--delft); font-size: clamp(1.45rem, 5vw, 1.75rem); }
+      .confirm-scroll { overflow: auto; flex: 1; min-height: 0; margin-top: 0.7rem; padding-right: 0.15rem; }
+      .confirm-meta { margin: 0; color: var(--ink); font-size: 1.08rem; line-height: 1.65; }
+      .confirm-meta p { margin: 0.15rem 0; }
+      .confirm-list { list-style: none; margin: 0.85rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.7rem; }
       .confirm-list li {
         margin: 0;
-        padding: 0.75rem 0.85rem;
+        padding: 0.85rem 0.95rem;
         border-radius: 0.85rem;
         background: #f7f3ec;
-        line-height: 1.55;
+        line-height: 1.65;
+        font-size: 1.08rem;
       }
       .confirm-list li.camp-nl { background: #fff4ea; box-shadow: inset 4px 0 0 var(--orange); }
       .confirm-list li.camp-sg { background: #fff1f3; box-shadow: inset 4px 0 0 var(--sg-red); }
+      .confirm-student-title { margin: 0 0 0.45rem; color: var(--delft); font-weight: 700; font-size: 1.12rem; }
+      .confirm-row { display: grid; grid-template-columns: 6.4em 1fr; gap: 0.15rem 0.7rem; margin: 0.12rem 0; }
+      .confirm-row dt { margin: 0; color: var(--muted); font-weight: 500; }
+      .confirm-row dd { margin: 0; overflow-wrap: anywhere; }
+      .confirm-remark {
+        margin: 0.85rem 0 0;
+        padding: 0.85rem 0.95rem;
+        border-radius: 0.85rem;
+        background: #f7f3ec;
+        font-size: 1.08rem;
+        line-height: 1.65;
+      }
+      .confirm-remark .confirm-row { grid-template-columns: 3.2em 1fr; }
       .modal-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 0.7rem;
         margin-top: 1.15rem;
+        flex-shrink: 0;
       }
       .modal-actions .btn-orange { width: 100%; min-height: 3.1rem; }
       @media (min-width: 640px) {
@@ -458,7 +485,7 @@
     <main class="wrap" id="registration-form">
       <div id="form-view">
         <form id="reg-form" autocomplete="off" novalidate>
-          <p class="hint">以下欄位皆為必填。</p>
+          <p class="hint">以下欄位除備註外皆為必填。</p>
           <div id="form-error" class="banner" hidden></div>
           <section class="card">
             <h2 class="serif">填寫資訊</h2>
@@ -489,6 +516,12 @@
             <p id="max-note" class="hint" style="text-align: center" hidden>一次最多 40 位，請分次送出。</p>
           </section>
 
+          <section class="card" data-field="remark">
+            <label for="remark">備註</label>
+            <textarea id="remark" name="remark" rows="3" placeholder="例如：是 OOO 的妹妹，想一起去"></textarea>
+            <p class="error" data-error="remark" hidden></p>
+          </section>
+
           <button type="submit" class="btn-orange" id="submit-btn">送出預約報名（1 位學生）</button>
         </form>
       </div>
@@ -507,15 +540,21 @@
         </section>
       </div>
     </main>
-    <footer class="wrap">何嘉仁 HESS · 2027 海外夏令營 International Summer Camps</footer>
+    <footer class="wrap">
+      何嘉仁 HESS · 2027 海外夏令營 International Summer Camps
+      <p class="footer-credit">Designed and Managed by EERD</p>
+    </footer>
 
     <div id="confirm-modal" class="modal" hidden>
       <div class="modal-backdrop" id="confirm-backdrop"></div>
       <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-        <h2 id="confirm-title" class="serif">您填寫如下，請確認清單</h2>
-        <p class="confirm-meta" id="confirm-meta"></p>
-        <ol class="confirm-list" id="confirm-list"></ol>
-        <p class="hint" id="confirm-status" role="status" aria-live="polite" hidden></p>
+        <h2 id="confirm-title" class="serif">請確認報名資料</h2>
+        <div class="confirm-scroll">
+          <div class="confirm-meta" id="confirm-meta"></div>
+          <ol class="confirm-list" id="confirm-list"></ol>
+          <div class="confirm-remark" id="confirm-remark" hidden></div>
+          <p class="hint" id="confirm-status" role="status" aria-live="polite" hidden></p>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn-outline" id="confirm-back">返回修改</button>
           <button type="button" class="btn-orange" id="confirm-send">確認送出</button>
@@ -526,10 +565,11 @@
     <script>
       var REGIONS = ["北北區","北東信義區","北南新湖區","文新區","板橋中華區","三鶯區","漢雨樹林區","五股文華","雙和區","城和區","新莊三重區","基宜花區","南港汐止區","桃園區","新竹區","中區","台南區","高雄台東區"];
       var CAMPS = ["新加坡團","荷蘭團"];
-      var INTENTS = ["中等","很高","已確定要報名待繳訂金"];
+      var INTENTS = ["中等","很高","十分肯定，確定有位置就會手刀繳訂"];
       var GENDERS = ["男","女"];
       var MAX_STUDENTS = 40;
       var MAX_SHORT = 50;
+      var MAX_REMARK = 200;
       var nextId = 1;
       var students = [blankStudent()];
       var submitting = false;
@@ -687,7 +727,10 @@
             if (key === "camp" && article) article.className = "card" + campClass(option);
           });
           item.appendChild(radio);
-          item.appendChild(document.createTextNode(option));
+          var textNode = document.createElement("span");
+          textNode.className = "choice-text";
+          textNode.textContent = option;
+          item.appendChild(textNode);
           group.appendChild(item);
         });
         wrap.insertBefore(group, wrap.lastChild);
@@ -720,6 +763,7 @@
         if (!fieldErrors) return;
         if (fieldErrors.submitter) showError(document, "submitter", fieldErrors.submitter);
         if (fieldErrors.region) showError(document, "region", fieldErrors.region);
+        if (fieldErrors.remark) showError(document, "remark", fieldErrors.remark);
         if (fieldErrors.students) {
           var studentsError = document.getElementById("students-error");
           studentsError.hidden = false;
@@ -735,6 +779,14 @@
         });
         var invalid = document.querySelector("[data-invalid='true']");
         if (invalid) invalid.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function optionalText(value, maxLen) {
+        if (value == null || typeof value !== "string") return { ok: true, value: "" };
+        var trimmed = value.trim();
+        if (!trimmed) return { ok: true, value: "" };
+        if (Array.from(trimmed).length > maxLen) return { ok: false, error: "請勿超過 " + maxLen + " 個字" };
+        return { ok: true, value: trimmed };
       }
 
       function requiredText(value, missing) {
@@ -768,6 +820,7 @@
         return {
           submitter: document.getElementById("submitter").value,
           region: document.getElementById("region").value,
+          remark: document.getElementById("remark").value,
           students: students.map(function (student) {
             return {
               camp: student.camp,
@@ -787,7 +840,9 @@
         var fieldErrors = { items: [] };
         var submitter = requiredText(payload.submitter, "請填寫填寫人");
         var region = parseChoice(payload.region, REGIONS, "請選擇區域");
+        var remark = optionalText(payload.remark, MAX_REMARK);
         if (!submitter.ok) fieldErrors.submitter = submitter.error;
+        if (!remark.ok) fieldErrors.remark = remark.error;
         if (!region.ok) fieldErrors.region = region.error;
 
         if (!payload.students.length) {
@@ -836,16 +891,29 @@
         var studentInvalid = fieldErrors.items.some(function (item) {
           return Object.keys(item).length > 0;
         });
-        if (!submitter.ok || !region.ok || studentInvalid) {
+        if (!submitter.ok || !region.ok || !remark.ok || studentInvalid) {
           return { ok: false, error: "還有欄位需要填寫，請檢查標示的項目。", fieldErrors: fieldErrors };
         }
-        return { ok: true, submitter: submitter.value, region: region.value, students: parsedStudents };
+        return { ok: true, submitter: submitter.value, region: region.value, remark: remark.value, students: parsedStudents };
+      }
+
+      function confirmRow(label, value) {
+        var row = document.createElement("div");
+        row.className = "confirm-row";
+        var dt = document.createElement("dt");
+        dt.textContent = label;
+        var dd = document.createElement("dd");
+        dd.textContent = value;
+        row.appendChild(dt);
+        row.appendChild(dd);
+        return row;
       }
 
       function openConfirm(parsed) {
         pendingPayload = {
           submitter: parsed.submitter,
           region: parsed.region,
+          remark: parsed.remark || "",
           students: parsed.students,
         };
         var attemptKey = JSON.stringify(pendingPayload);
@@ -854,26 +922,37 @@
         }
         pendingPayload.submissionId = lastAttempt.id;
         setConfirmStatus("");
-        document.getElementById("confirm-meta").textContent = "填寫人：" + parsed.submitter + "　區域：" + parsed.region;
+        var meta = document.getElementById("confirm-meta");
+        meta.innerHTML = "";
+        meta.appendChild(confirmRow("填寫人", parsed.submitter));
+        meta.appendChild(confirmRow("區域", parsed.region));
         var list = document.getElementById("confirm-list");
         list.innerHTML = "";
-        parsed.students.forEach(function (student) {
+        parsed.students.forEach(function (student, index) {
           var item = document.createElement("li");
           item.className = campClass(student.camp).trim();
-          item.textContent =
-            student.branch +
-            " " +
-            student.chineseName +
-            "（" +
-            student.englishAlias +
-            "） 預約報名 " +
-            student.camp +
-            "｜" +
-            student.grade +
-            "｜意願：" +
-            student.intent;
+          var title = document.createElement("p");
+          title.className = "confirm-student-title";
+          title.textContent = "學生 " + (index + 1);
+          item.appendChild(title);
+          item.appendChild(confirmRow("報名營隊", student.camp));
+          item.appendChild(confirmRow("中文姓名", student.chineseName));
+          item.appendChild(confirmRow("英文別名", student.englishAlias));
+          item.appendChild(confirmRow("分校", student.branch));
+          item.appendChild(confirmRow("就讀級數", student.grade));
+          item.appendChild(confirmRow("年齡", String(student.age)));
+          item.appendChild(confirmRow("性別", student.gender));
+          item.appendChild(confirmRow("報名意願", student.intent));
           list.appendChild(item);
         });
+        var remarkBox = document.getElementById("confirm-remark");
+        remarkBox.innerHTML = "";
+        if (parsed.remark) {
+          remarkBox.hidden = false;
+          remarkBox.appendChild(confirmRow("備註", parsed.remark));
+        } else {
+          remarkBox.hidden = true;
+        }
         var modal = document.getElementById("confirm-modal");
         modal.hidden = false;
         document.getElementById("confirm-send").focus();
