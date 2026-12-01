@@ -368,7 +368,7 @@
       <h1>
         2027 HESS 海外夏令營
         <span class="en">International Summer Camps</span>
-        <span class="accent">預約報名</span>
+        <span class="accent">意願登記表</span>
       </h1>
       <p class="camp-facts">
         <span class="camp nl"><b>荷蘭團</b><span class="elig"><span class="chunk">THC / TH+ / ESL 10級以上</span><wbr><span class="chunk">或 IA 之 HESS 學員</span></span><span class="date">2027/7/9～7/25</span></span>
@@ -481,11 +481,11 @@
     </div>
 
     <aside class="notice wrap">
-      <p class="notice-title">【重要提醒：目前僅為預約登記，非正式報名】</p>
+      <p class="notice-title">請留意，預約登記表非正式報名</p>
       <ol class="notice-list">
-        <li>名額分配：依「區域配額」與「登記順序」審核，額滿即列入候補。</li>
+        <li>名額分配：依「區域配額」、「登記順序」、「級數年齡及英語能力」等審核，額滿即列入候補。</li>
         <li>結果通知：確認錄取後，主辦單位將主動與您聯繫。</li>
-        <li>正式手續：收到通知後，請至 HESS 系統完成正式報名、繳費及紙本合約簽署。</li>
+        <li>正式手續：收到通知後，請至 HESS 系統完成正式報名、繳費及紙本簽署。</li>
       </ol>
     </aside>
 
@@ -514,7 +514,7 @@
 
           <section>
             <div class="section-head">
-              <h2 class="serif">預約報名表</h2>
+              <h2 class="serif">意願登記表</h2>
               <p id="student-count">共 1 位</p>
             </div>
             <p id="students-error" class="error" hidden></p>
@@ -523,7 +523,7 @@
             <p id="max-note" class="hint" style="text-align: center" hidden>一次最多 40 位，請分次送出。</p>
           </section>
 
-          <button type="submit" class="btn-orange" id="submit-btn">送出預約報名（1 位學生）</button>
+          <button type="submit" class="btn-orange" id="submit-btn">送出意願登記表（1 位學生）</button>
         </form>
       </div>
 
@@ -620,7 +620,7 @@
         document.getElementById("student-count").textContent = "共 " + students.length + " 位";
         document.getElementById("submit-btn").textContent = submitting
           ? "送出中…"
-          : "送出預約報名（" + students.length + " 位學生）";
+          : "送出意願登記表（" + students.length + " 位學生）";
         document.getElementById("add-student").disabled = students.length >= MAX_STUDENTS;
         document.getElementById("max-note").hidden = students.length < MAX_STUDENTS;
       }
@@ -1056,7 +1056,7 @@
             closeConfirm();
             var banner = document.getElementById("form-error");
             banner.hidden = false;
-            banner.textContent = "目前連線不穩，無法確認是否送出成功。請檢查網路後，直接再按一次「送出預約報名」；系統會自動避免重複登記。";
+            banner.textContent = "目前連線不穩，無法確認是否送出成功。請檢查網路後，直接再按一次「送出意願登記表」；系統會自動避免重複登記。";
             banner.scrollIntoView({ behavior: "smooth", block: "center" });
           })
           .finally(function () {
@@ -1067,7 +1067,7 @@
             document.getElementById("submit-btn").disabled = false;
             document.getElementById("confirm-send").textContent = "確認送出";
             if (!document.getElementById("success-view").hidden) return;
-            document.getElementById("submit-btn").textContent = "送出預約報名（" + students.length + " 位學生）";
+            document.getElementById("submit-btn").textContent = "送出意願登記表（" + students.length + " 位學生）";
           });
       }
 
@@ -1141,7 +1141,7 @@
           item.appendChild(name);
           if (student.camp) {
             var camp = document.createElement("p");
-            camp.textContent = "預約報名 " + student.camp;
+            camp.textContent = "意願登記表 " + student.camp;
             item.appendChild(camp);
           }
           if (student.submittedAt) {
