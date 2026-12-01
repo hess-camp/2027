@@ -516,12 +516,6 @@
             <p id="max-note" class="hint" style="text-align: center" hidden>一次最多 40 位，請分次送出。</p>
           </section>
 
-          <section class="card" data-field="remark">
-            <label for="remark">備註</label>
-            <textarea id="remark" name="remark" rows="3" placeholder="例如：是 OOO 的妹妹，想一起去"></textarea>
-            <p class="error" data-error="remark" hidden></p>
-          </section>
-
           <button type="submit" class="btn-orange" id="submit-btn">送出預約報名（1 位學生）</button>
         </form>
       </div>
@@ -601,7 +595,7 @@
       });
 
       function blankStudent() {
-        return { id: "s" + nextId++, camp: "", chineseName: "", englishAlias: "", branch: "", grade: "", age: "", gender: "", intent: "" };
+        return { id: "s" + nextId++, camp: "", chineseName: "", englishAlias: "", branch: "", grade: "", age: "", gender: "", intent: "", remark: "" };
       }
 
       function campClass(camp) {
@@ -659,26 +653,40 @@
         grid.appendChild(choiceField(student, "gender", "性別", GENDERS, true, article));
         article.appendChild(grid);
         article.appendChild(choiceField(student, "intent", "報名意願", INTENTS, false, article));
+        article.appendChild(remarkField(student));
         return article;
       }
 
-      function fieldShell(name, label) {
+      function fieldShell(name, label, required) {
         var wrap = document.createElement("div");
         wrap.dataset.field = name;
         var lab = document.createElement("p");
         lab.className = "field-label";
         lab.textContent = label;
-        var star = document.createElement("span");
-        star.className = "req";
-        star.setAttribute("aria-hidden", "true");
-        star.textContent = "*";
-        lab.appendChild(star);
+        if (required !== false) {
+          var star = document.createElement("span");
+          star.className = "req";
+          star.setAttribute("aria-hidden", "true");
+          star.textContent = "*";
+          lab.appendChild(star);
+        }
         wrap.appendChild(lab);
         var error = document.createElement("p");
         error.className = "error";
         error.dataset.error = name;
         error.hidden = true;
         wrap.appendChild(error);
+        return wrap;
+      }
+
+      function remarkField(student) {
+        var wrap = fieldShell("remark", "備註", false);
+        var input = document.createElement("textarea");
+        input.rows = 3;
+        input.placeholder = "例如：是 OOO 的妹妹，想一起去";
+        input.value = student.remark || "";
+        input.addEventListener("input", function () { student.remark = input.value; });
+        wrap.insertBefore(input, wrap.lastChild);
         return wrap;
       }
 
@@ -763,7 +771,6 @@
         if (!fieldErrors) return;
         if (fieldErrors.submitter) showError(document, "submitter", fieldErrors.submitter);
         if (fieldErrors.region) showError(document, "region", fieldErrors.region);
-        if (fieldErrors.remark) showError(document, "remark", fieldErrors.remark);
         if (fieldErrors.students) {
           var studentsError = document.getElementById("students-error");
           studentsError.hidden = false;
@@ -820,7 +827,6 @@
         return {
           submitter: document.getElementById("submitter").value,
           region: document.getElementById("region").value,
-          remark: document.getElementById("remark").value,
           students: students.map(function (student) {
             return {
               camp: student.camp,
@@ -831,6 +837,7 @@
               age: student.age,
               gender: student.gender,
               intent: student.intent,
+              remark: student.remark || "",
             };
           }),
         };
@@ -840,9 +847,7 @@
         var fieldErrors = { items: [] };
         var submitter = requiredText(payload.submitter, "請填寫填寫人");
         var region = parseChoice(payload.region, REGIONS, "請選擇區域");
-        var remark = optionalText(payload.remark, MAX_REMARK);
         if (!submitter.ok) fieldErrors.submitter = submitter.error;
-        if (!remark.ok) fieldErrors.remark = remark.error;
         if (!region.ok) fieldErrors.region = region.error;
 
         if (!payload.students.length) {
@@ -865,6 +870,7 @@
           var age = parseAge(student.age);
           var gender = parseChoice(student.gender, GENDERS, "請選擇性別");
           var intent = parseChoice(student.intent, INTENTS, "請選擇報名意願");
+          var remark = optionalText(student.remark, MAX_REMARK);
           if (!camp.ok) errors.camp = camp.error;
           if (!chineseName.ok) errors.chineseName = chineseName.error;
           if (!englishAlias.ok) errors.englishAlias = englishAlias.error;
@@ -873,6 +879,7 @@
           if (!age.ok) errors.age = age.error;
           if (!gender.ok) errors.gender = gender.error;
           if (!intent.ok) errors.intent = intent.error;
+          if (!remark.ok) errors.remark = remark.error;
           fieldErrors.items.push(errors);
           if (!Object.keys(errors).length) {
             parsedStudents.push({
@@ -884,6 +891,7 @@
               age: age.value,
               gender: gender.value,
               intent: intent.value,
+              remark: remark.value,
             });
           }
         });
@@ -891,10 +899,10 @@
         var studentInvalid = fieldErrors.items.some(function (item) {
           return Object.keys(item).length > 0;
         });
-        if (!submitter.ok || !region.ok || !remark.ok || studentInvalid) {
+        if (!submitter.ok || !region.ok || studentInvalid) {
           return { ok: false, error: "還有欄位需要填寫，請檢查標示的項目。", fieldErrors: fieldErrors };
         }
-        return { ok: true, submitter: submitter.value, region: region.value, remark: remark.value, students: parsedStudents };
+        return { ok: true, submitter: submitter.value, region: region.value, students: parsedStudents };
       }
 
       function confirmRow(label, value) {
@@ -913,7 +921,6 @@
         pendingPayload = {
           submitter: parsed.submitter,
           region: parsed.region,
-          remark: parsed.remark || "",
           students: parsed.students,
         };
         var attemptKey = JSON.stringify(pendingPayload);
@@ -943,14 +950,12 @@
           item.appendChild(confirmRow("年齡", String(student.age)));
           item.appendChild(confirmRow("性別", student.gender));
           item.appendChild(confirmRow("報名意願", student.intent));
+          if (student.remark) item.appendChild(confirmRow("備註", student.remark));
           list.appendChild(item);
         });
         var remarkBox = document.getElementById("confirm-remark");
-        remarkBox.innerHTML = "";
-        if (parsed.remark) {
-          remarkBox.hidden = false;
-          remarkBox.appendChild(confirmRow("備註", parsed.remark));
-        } else {
+        if (remarkBox) {
+          remarkBox.innerHTML = "";
           remarkBox.hidden = true;
         }
         var modal = document.getElementById("confirm-modal");
