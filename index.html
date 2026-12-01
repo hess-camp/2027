@@ -497,17 +497,17 @@
           <section class="card">
             <h2 class="serif">填寫資訊</h2>
             <div class="grid two">
-              <div data-field="submitter">
-                <label for="submitter">填寫人<span class="req" aria-hidden="true">*</span><span class="sr-only">（必填）</span></label>
-                <input id="submitter" name="submitter" placeholder="區域代表姓名" />
-                <p class="error" data-error="submitter" hidden></p>
-              </div>
               <div data-field="region">
                 <label for="region">區域<span class="req" aria-hidden="true">*</span><span class="sr-only">（必填）</span></label>
                 <select id="region" name="region">
                   <option value="">請選擇區域</option>
                 </select>
                 <p class="error" data-error="region" hidden></p>
+              </div>
+              <div data-field="submitter">
+                <label for="submitter">填寫人<span class="req" aria-hidden="true">*</span><span class="sr-only">（必填）</span></label>
+                <input id="submitter" name="submitter" placeholder="例如：Sylar" />
+                <p class="error" data-error="submitter" hidden></p>
               </div>
             </div>
           </section>
@@ -938,8 +938,8 @@
         setConfirmStatus("");
         var meta = document.getElementById("confirm-meta");
         meta.innerHTML = "";
-        meta.appendChild(confirmRow("填寫人", parsed.submitter));
         meta.appendChild(confirmRow("區域", parsed.region));
+        meta.appendChild(confirmRow("填寫人", parsed.submitter));
         var list = document.getElementById("confirm-list");
         list.innerHTML = "";
         parsed.students.forEach(function (student, index) {
