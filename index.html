@@ -111,15 +111,17 @@
       form { margin-top: 1.15rem; }
       form > section { display: flex; flex-direction: column; gap: 1rem; }
       .notice p, .intro { margin-bottom: 0; }
-      .notice mark {
+      .notice-title {
+        margin: 0;
         font-weight: 700;
-        color: inherit;
-        background-color: transparent;
-        background-image: linear-gradient(180deg, transparent 0.12em, #fff4a0 0.12em, #ffe566 70%, #fff8c4 100%);
-        padding: 0 0.12em;
-        -webkit-box-decoration-break: clone;
-        box-decoration-break: clone;
+        font-size: 1.12em;
+        line-height: 1.55;
       }
+      .notice-list {
+        margin: 0.45rem 0 0;
+        padding: 0 0 0 1.55em;
+      }
+      .notice-list li { margin: 0.2rem 0 0; padding-left: 0.2em; }
       .hint { margin: 0; color: var(--muted); }
       .card {
         background: var(--paper);
@@ -479,7 +481,12 @@
     </div>
 
     <aside class="notice wrap">
-      <p><mark>此為預約報名，並非正式報名</mark>。主辦單位將依 (1) 區域配額與 (2) 預約先後統一確認名額；<br />確認後會主動通知，再請於 HESS 系統完成正式報名、收費與紙本文件簽署。主辦單位確認報名結果前，請區域代表勿向家長承諾保證錄取。</p>
+      <p class="notice-title">【重要提醒：目前僅為預約登記，非正式報名】</p>
+      <ol class="notice-list">
+        <li>名額分配：依「區域配額」與「登記順序」審核，額滿即列入候補。</li>
+        <li>結果通知：確認錄取後，主辦單位將主動與您聯繫。</li>
+        <li>正式手續：收到通知後，請至 HESS 系統完成正式報名、繳費及紙本簽署。</li>
+      </ol>
     </aside>
 
     <main class="wrap" id="registration-form">
