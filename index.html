@@ -366,6 +366,28 @@
         line-height: 1.65;
       }
       .confirm-remark .confirm-row { grid-template-columns: 3.2em 1fr; }
+      .confirm-waitlist-summary {
+        margin: 0.7rem 0 0;
+        padding: 0.7rem 0.9rem;
+        border-radius: 0.75rem;
+        background: #fff1e4;
+        color: #9a3a0c;
+        font-weight: 700;
+        font-size: 1.02rem;
+        line-height: 1.55;
+        box-shadow: inset 4px 0 0 var(--orange);
+      }
+      .confirm-waitlist-note {
+        margin: 0.7rem 0 0;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.65rem;
+        background: #fff1e4;
+        color: #9a3a0c;
+        font-weight: 700;
+        font-size: 0.98rem;
+        line-height: 1.5;
+        box-shadow: inset 4px 0 0 var(--orange);
+      }
       .modal-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -618,6 +640,7 @@
         <h2 id="confirm-title" class="serif">請確認報名資料</h2>
         <div class="confirm-scroll">
           <div class="confirm-meta" id="confirm-meta"></div>
+          <p class="confirm-waitlist-summary" id="confirm-waitlist-summary" role="status" hidden></p>
           <ol class="confirm-list" id="confirm-list"></ol>
           <div class="confirm-remark" id="confirm-remark" hidden></div>
           <p class="hint" id="confirm-status" role="status" aria-live="polite" hidden></p>
@@ -644,6 +667,8 @@
       // 部署網址（重新部署時用「編輯現有部署 → 新版本」，網址不變）。
       var EXEC_URL = "https://script.google.com/macros/s/AKfycbzskyNWYP1jK2OhX5agIkpAvSYLaUT3rRJxNspJ7Yeu62bVj7p9hn9gLgnlNKqYPAYzag/exec";
       var REQUEST_TIMEOUT_MS = 20000;
+      var CHECK_TIMEOUT_MS = 8000;
+      var checkSeq = 0;
       // 記住上一次未成功的送出編號：同樣內容再按送出時沿用，伺服器就不會重複寫入。
       var lastAttempt = { key: "", id: "" };
 
@@ -990,6 +1015,40 @@
         return row;
       }
 
+      function clearWaitlistPreview() {
+        var summary = document.getElementById("confirm-waitlist-summary");
+        if (summary) {
+          summary.hidden = true;
+          summary.textContent = "";
+        }
+        var list = document.getElementById("confirm-list");
+        if (!list) return;
+        Array.prototype.forEach.call(list.querySelectorAll(".confirm-waitlist-note"), function (node) {
+          node.parentNode.removeChild(node);
+        });
+      }
+
+      function applyWaitlistPreview(flags) {
+        clearWaitlistPreview();
+        var list = document.getElementById("confirm-list");
+        var items = list ? list.children : [];
+        var count = 0;
+        for (var i = 0; i < items.length; i++) {
+          if (!flags[i]) continue;
+          count += 1;
+          var note = document.createElement("p");
+          note.className = "confirm-waitlist-note";
+          note.textContent = "本區此營隊名額已滿，這位學生將排入候補。";
+          items[i].appendChild(note);
+        }
+        var summary = document.getElementById("confirm-waitlist-summary");
+        if (!summary || !count) return;
+        summary.hidden = false;
+        summary.textContent = count === 1
+          ? "以下有 1 位學生因本區此營隊名額已滿，確認送出後將排入候補。"
+          : "以下有 " + count + " 位學生因本區此營隊名額已滿，確認送出後將排入候補。";
+      }
+
       function openConfirm(parsed) {
         pendingPayload = {
           submitter: parsed.submitter,
@@ -1002,6 +1061,7 @@
         }
         pendingPayload.submissionId = lastAttempt.id;
         setConfirmStatus("");
+        clearWaitlistPreview();
         var meta = document.getElementById("confirm-meta");
         meta.innerHTML = "";
         meta.appendChild(confirmRow("區域", parsed.region));
@@ -1033,11 +1093,39 @@
         }
         var modal = document.getElementById("confirm-modal");
         modal.hidden = false;
-        document.getElementById("confirm-send").focus();
+        var sendBtn = document.getElementById("confirm-send");
+        sendBtn.disabled = true;
+        document.getElementById("confirm-back").focus();
+        setConfirmStatus("正在確認名額…");
+        var seq = ++checkSeq;
+        checkViaFetch(pendingPayload)
+          .then(function (result) {
+            if (seq !== checkSeq) return;
+            if (result && result.ok && Array.isArray(result.students)) {
+              applyWaitlistPreview(result.students.map(function (student) {
+                return !!(student && student.waitlisted);
+              }));
+            }
+          })
+          .catch(function () {
+            // 預查失敗或逾時：仍可確認送出，不顯示候補警示；正式結果以後端為準。
+          })
+          .finally(function () {
+            if (seq !== checkSeq) return;
+            setConfirmStatus("");
+            if (!document.getElementById("confirm-modal").hidden && !submitting) {
+              sendBtn.disabled = false;
+              sendBtn.focus();
+            }
+          });
       }
 
       function closeConfirm() {
+        checkSeq += 1;
         document.getElementById("confirm-modal").hidden = true;
+        document.getElementById("confirm-send").disabled = false;
+        setConfirmStatus("");
+        clearWaitlistPreview();
         pendingPayload = null;
       }
 
@@ -1059,13 +1147,13 @@
       }
 
       // 直接 POST 到 Apps Script 的 doPost（不帶 Google 登入狀態，避開多帳號登入的問題）。
-      function submitViaFetch(payload) {
+      function postViaFetch(body, timeoutMs) {
         if (!window.fetch) return Promise.reject(new Error("no fetch"));
         var controller = window.AbortController ? new AbortController() : null;
         var request = fetch(EXEC_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "submit", data: payload }),
+          body: JSON.stringify(body),
           credentials: "omit",
           redirect: "follow",
           cache: "no-store",
@@ -1078,12 +1166,28 @@
           if (!result || typeof result !== "object") throw new Error("bad response");
           return result;
         });
-        return withTimeout(request, REQUEST_TIMEOUT_MS).catch(function (error) {
+        return withTimeout(request, timeoutMs).catch(function (error) {
           if (controller) {
             try { controller.abort(); } catch (ignore) {}
           }
           throw error;
         });
+      }
+
+      function checkViaFetch(payload) {
+        return postViaFetch({
+          action: "check",
+          data: {
+            region: payload.region,
+            students: (payload.students || []).map(function (student) {
+              return { camp: student.camp };
+            }),
+          },
+        }, CHECK_TIMEOUT_MS);
+      }
+
+      function submitViaFetch(payload) {
+        return postViaFetch({ action: "submit", data: payload }, REQUEST_TIMEOUT_MS);
       }
 
       function runSubmit(payload) {
@@ -1160,14 +1264,12 @@
 
       document.getElementById("confirm-back").addEventListener("click", function () {
         if (submitting) return;
-        document.getElementById("confirm-modal").hidden = true;
-        pendingPayload = null;
+        closeConfirm();
         document.getElementById("submit-btn").focus();
       });
       document.getElementById("confirm-backdrop").addEventListener("click", function () {
         if (submitting) return;
-        document.getElementById("confirm-modal").hidden = true;
-        pendingPayload = null;
+        closeConfirm();
       });
       document.getElementById("confirm-send").addEventListener("click", function () {
         if (!pendingPayload || submitting) return;
@@ -1175,8 +1277,7 @@
       });
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !document.getElementById("confirm-modal").hidden && !submitting) {
-          document.getElementById("confirm-modal").hidden = true;
-          pendingPayload = null;
+          closeConfirm();
         }
       });
 
