@@ -206,6 +206,52 @@
         color: #ffe6cf;
       }
       .rep-banner-tail { white-space: nowrap; }
+      .rep-marquee {
+        overflow: hidden;
+        width: 100%;
+        max-width: 100%;
+        background: linear-gradient(90deg, #fff1e4 0%, #fff7f2 52%, #fff1f3 100%);
+        color: #7a3010;
+        border-bottom: 2px solid #c56a2a;
+      }
+      .rep-marquee-track {
+        display: flex;
+        width: max-content;
+        animation: rep-marquee 48s linear infinite;
+      }
+      .rep-marquee-group {
+        display: flex;
+        flex: 0 0 auto;
+        margin: 0;
+      }
+      .rep-marquee-group span {
+        padding: 0.62rem 0 0.62rem 3rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        line-height: 1.45;
+        white-space: nowrap;
+      }
+      @keyframes rep-marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rep-marquee-track {
+          animation: none;
+          width: 100%;
+          max-width: 100%;
+          justify-content: center;
+        }
+        .rep-marquee-group { width: 100%; justify-content: center; }
+        .rep-marquee-group[aria-hidden="true"],
+        .rep-marquee-group span[aria-hidden="true"] { display: none; }
+        .rep-marquee-group span {
+          white-space: normal;
+          text-align: center;
+          max-width: 40rem;
+          padding: 0.7rem 1rem;
+        }
+      }
       .choices { display: grid; gap: 0.5rem; }
       .choices.two { grid-template-columns: 1fr 1fr; }
       .choice {
@@ -350,8 +396,25 @@
         <p class="rep-banner-sub">本頁供各區招生代表使用，<span class="rep-banner-tail">學生與家長請勿自行填寫</span></p>
       </div>
     </aside>
-    <aside class="notice wrap" aria-label="填表提醒">
-      <p class="notice-title">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</p>
+    <aside class="rep-marquee" aria-label="填表提醒">
+      <div class="rep-marquee-track">
+        <p class="rep-marquee-group">
+          <span>名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+        </p>
+        <p class="rep-marquee-group" aria-hidden="true">
+          <span>名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+          <span aria-hidden="true">名額有限，盡量由單一區代表過濾總名單後再填表，以免網內互打。</span>
+        </p>
+      </div>
     </aside>
     <header class="wrap">
       <a class="sr-only" href="#registration-form">跳至預約表單</a>
