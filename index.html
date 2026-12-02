@@ -1144,6 +1144,13 @@
             camp.textContent = "意願登記表 " + student.camp;
             item.appendChild(camp);
           }
+          if (student.waitlisted) {
+            var wait = document.createElement("p");
+            wait.style.fontWeight = "700";
+            wait.style.color = "#9a3a0c";
+            wait.textContent = "本區此營隊名額已滿，這位學生已排入候補。";
+            item.appendChild(wait);
+          }
           if (student.submittedAt) {
             var time = document.createElement("p");
             time.textContent = "預約時間（台北時間）：" + student.submittedAt;
