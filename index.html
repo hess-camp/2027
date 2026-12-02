@@ -377,6 +377,7 @@
         line-height: 1.55;
         box-shadow: inset 4px 0 0 var(--orange);
       }
+      #confirm-status { margin-top: 0.7rem; }
       .modal-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -629,10 +630,10 @@
         <h2 id="confirm-title" class="serif">請確認報名資料</h2>
         <div class="confirm-scroll">
           <div class="confirm-meta" id="confirm-meta"></div>
+          <p class="hint" id="confirm-status" role="status" aria-live="polite" hidden></p>
           <p class="confirm-waitlist-summary" id="confirm-waitlist-summary" role="status" hidden></p>
           <ol class="confirm-list" id="confirm-list"></ol>
           <div class="confirm-remark" id="confirm-remark" hidden></div>
-          <p class="hint" id="confirm-status" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-outline" id="confirm-back">返回修改</button>
