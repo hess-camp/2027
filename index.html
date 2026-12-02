@@ -377,17 +377,6 @@
         line-height: 1.55;
         box-shadow: inset 4px 0 0 var(--orange);
       }
-      .confirm-waitlist-note {
-        margin: 0.7rem 0 0;
-        padding: 0.55rem 0.75rem;
-        border-radius: 0.65rem;
-        background: #fff1e4;
-        color: #9a3a0c;
-        font-weight: 700;
-        font-size: 0.98rem;
-        line-height: 1.5;
-        box-shadow: inset 4px 0 0 var(--orange);
-      }
       .modal-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -1021,25 +1010,13 @@
           summary.hidden = true;
           summary.textContent = "";
         }
-        var list = document.getElementById("confirm-list");
-        if (!list) return;
-        Array.prototype.forEach.call(list.querySelectorAll(".confirm-waitlist-note"), function (node) {
-          node.parentNode.removeChild(node);
-        });
       }
 
       function applyWaitlistPreview(flags) {
         clearWaitlistPreview();
-        var list = document.getElementById("confirm-list");
-        var items = list ? list.children : [];
         var count = 0;
-        for (var i = 0; i < items.length; i++) {
-          if (!flags[i]) continue;
-          count += 1;
-          var note = document.createElement("p");
-          note.className = "confirm-waitlist-note";
-          note.textContent = "名額已滿，排入候補";
-          items[i].appendChild(note);
+        for (var i = 0; i < flags.length; i++) {
+          if (flags[i]) count += 1;
         }
         var summary = document.getElementById("confirm-waitlist-summary");
         if (!summary || !count) return;
