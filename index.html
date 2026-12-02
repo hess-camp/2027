@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap"
       rel="stylesheet"
     />
     <base target="_top" />
@@ -366,18 +366,44 @@
         line-height: 1.65;
       }
       .confirm-remark .confirm-row { grid-template-columns: 3.2em 1fr; }
-      .confirm-waitlist-summary {
+      .confirm-waitlist-summary,
+      #confirm-status {
         margin: 0.7rem 0 0;
-        padding: 0.7rem 0.9rem;
-        border-radius: 0.75rem;
-        background: #fff1e4;
-        color: #9a3a0c;
-        font-weight: 700;
-        font-size: 1.02rem;
-        line-height: 1.55;
-        box-shadow: inset 4px 0 0 var(--orange);
+        padding: 0.9rem 1rem;
+        border-radius: 0.85rem;
+        font-weight: 800;
+        font-size: 1.25rem;
+        line-height: 1.45;
+        text-align: center;
       }
-      #confirm-status { margin-top: 0.7rem; }
+      .confirm-waitlist-summary {
+        background: #ffe2c7;
+        color: #9a3a0c;
+        border: 2px solid #9a3a0c;
+      }
+      #confirm-status {
+        background: #eef3fb;
+        color: var(--delft);
+        border: 2px solid var(--delft);
+      }
+      #confirm-status::before {
+        content: "";
+        display: inline-block;
+        width: 0.85em;
+        height: 0.85em;
+        margin-right: 0.45em;
+        border: 0.14em solid rgba(22, 58, 107, 0.28);
+        border-top-color: currentColor;
+        border-radius: 50%;
+        vertical-align: -0.12em;
+        animation: confirm-spin 0.7s linear infinite;
+      }
+      @keyframes confirm-spin {
+        to { transform: rotate(360deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #confirm-status::before { animation: none; }
+      }
       .modal-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -396,6 +422,8 @@
         .camp-facts { padding: 0.85rem 1.25rem; }
         .modal { align-items: center; }
         .modal-dialog { border-radius: 1.15rem; padding: 1.5rem 1.5rem 1.35rem; }
+        .confirm-waitlist-summary,
+        #confirm-status { font-size: 1.35rem; }
       }
     </style>
   </head>
