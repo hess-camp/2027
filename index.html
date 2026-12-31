@@ -425,9 +425,89 @@
         .confirm-waitlist-summary,
         #confirm-status { font-size: 1.35rem; }
       }
+      .deadline-announcement {
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        padding: 1rem 0.75rem;
+        border: 1px solid #efd2bc;
+        border-left: 6px solid #d98b55;
+        border-radius: 1.1rem;
+        background: linear-gradient(135deg, #fff4e6 0%, #fff8ef 65%, #fff3ef 100%);
+        color: var(--ink);
+        font-family: "Noto Sans TC", sans-serif;
+        font-size: 21px;
+        line-height: 1.55;
+        box-shadow: 0 4px 16px rgba(122, 65, 25, 0.08);
+        overflow-wrap: break-word;
+      }
+      .deadline-announcement p { margin: 0; text-wrap: balance; }
+      .deadline-announcement-phrase { display: inline-block; max-width: 100%; }
+      .deadline-announcement .deadline-announcement-title {
+        margin-bottom: 0.4rem;
+        color: var(--delft);
+        font-size: 27px;
+        line-height: 1.35;
+      }
+      .deadline-announcement strong { font-weight: 800; }
+      .deadline-announcement .deadline-announcement-date { color: var(--orange); }
+      @media (min-width: 640px) {
+        .deadline-announcement {
+          margin-top: 1.5rem;
+          margin-bottom: 1.5rem;
+          padding: 1.25rem 1.6rem;
+          font-size: 24px;
+        }
+        .deadline-announcement .deadline-announcement-title { font-size: 36px; }
+      }
+      .closed-modal { z-index: 60; align-items: center; }
+      .closed-modal .modal-dialog {
+        width: min(30rem, 100%);
+        border: 1px solid #efd2bc;
+        border-top: 6px solid #d98b55;
+        border-radius: 1.1rem;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Noto Sans TC", sans-serif;
+      }
+      .closed-modal-message {
+        margin: 0.25rem 0 0;
+        color: var(--delft);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.6;
+        text-align: center;
+        text-wrap: balance;
+        overflow-wrap: break-word;
+      }
+      .closed-modal-message span { display: inline-block; max-width: 100%; }
+      .closed-modal .modal-actions { grid-template-columns: 1fr; }
+      .closed-modal .modal-actions button {
+        flex: 1;
+        width: 100%;
+        min-height: 3rem;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      #reg-form.reservation-closed input,
+      #reg-form.reservation-closed select,
+      #reg-form.reservation-closed textarea,
+      #reg-form.reservation-closed button,
+      #reg-form.reservation-closed .choice {
+        cursor: not-allowed;
+      }
+      #reg-form.reservation-closed input,
+      #reg-form.reservation-closed select,
+      #reg-form.reservation-closed textarea {
+        background-color: #f3eee7;
+      }
     </style>
   </head>
   <body>
+    <aside class="wrap deadline-announcement" aria-label="預約填寫公告">
+      <p class="deadline-announcement-title">🌏 <strong>感謝各區代表協助！</strong></p>
+      <p><span class="deadline-announcement-phrase">請於 <strong class="deadline-announcement-date">12/31（四）</strong></span> <span class="deadline-announcement-phrase">前完成預約填寫，</span></p>
+      <p>1 月開始，我們會依序聯繫正式報名及候補事宜，敬請留意通知 😊</p>
+    </aside>
     <div class="ribbon" aria-hidden="true"></div>
     <div class="motif" aria-hidden="true"></div>
     <aside class="rep-banner" aria-label="區域招生代表填寫">
@@ -670,6 +750,16 @@
       </div>
     </div>
 
+    <div id="closed-modal" class="modal closed-modal" hidden>
+      <div class="modal-backdrop" id="closed-backdrop"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="closed-message">
+        <p id="closed-message" class="closed-modal-message"><span>第一階段 預約報名已截止，</span><span>請待主辦單位聯繫安排後續報名手續及候補通知</span></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-orange" id="closed-ok">確定</button>
+        </div>
+      </div>
+    </div>
+
     <script>
       var REGIONS = ["北北區","北東信義區","北南新湖區","文新區","板橋中華區","三鶯區","漢雨樹林區","五股文華","雙和區","城和區","新莊三重區","基宜花區","南港汐止區","桃園區","新竹區","中區","台南區","高雄台東區"];
       var CAMPS = ["新加坡團","荷蘭團"];
@@ -681,6 +771,55 @@
       var nextId = 1;
       var students = [blankStudent()];
       var submitting = false;
+      // 台北時間 2027-01-04 09:00（UTC+8）起關閉前台預約表。
+      var RESERVATION_CUTOFF = Date.UTC(2027, 0, 4, 1, 0, 0);
+      var reservationValues = new WeakMap();
+
+      function reservationClosed() {
+        return Date.now() >= RESERVATION_CUTOFF;
+      }
+
+      function saveReservationValues() {
+        if (reservationClosed()) return;
+        document.querySelectorAll("#reg-form input, #reg-form select, #reg-form textarea").forEach(function (field) {
+          reservationValues.set(field, { value: field.value, checked: field.checked });
+        });
+      }
+
+      function markReservationClosed() {
+        var form = document.getElementById("reg-form");
+        form.classList.add("reservation-closed");
+        form.querySelectorAll("input, select, textarea, button").forEach(function (field) {
+          field.setAttribute("aria-disabled", "true");
+          if (field.tagName === "TEXTAREA" || (field.tagName === "INPUT" && field.type !== "radio" && field.type !== "checkbox")) {
+            field.readOnly = true;
+          }
+          var saved = reservationValues.get(field);
+          if (saved) {
+            if (field.value !== saved.value) field.value = saved.value;
+            if (field.type === "radio" || field.type === "checkbox") {
+              if (field.checked !== saved.checked) field.checked = saved.checked;
+            }
+          }
+        });
+      }
+
+      function showReservationClosed() {
+        markReservationClosed();
+        var confirmModal = document.getElementById("confirm-modal");
+        if (!confirmModal.hidden && !submitting) closeConfirm();
+        var modal = document.getElementById("closed-modal");
+        modal.hidden = false;
+        var ok = document.getElementById("closed-ok");
+        if (document.activeElement !== ok) ok.focus({ preventScroll: true });
+      }
+
+      function hideReservationClosed() {
+        document.getElementById("closed-modal").hidden = true;
+        var active = document.activeElement;
+        if (active && active !== document.body && active.closest(".closed-modal")) active.blur();
+      }
+
       var pendingPayload = null;
       // 部署網址（重新部署時用「編輯現有部署 → 新版本」，網址不變）。
       var EXEC_URL = "https://script.google.com/macros/s/AKfycbzskyNWYP1jK2OhX5agIkpAvSYLaUT3rRJxNspJ7Yeu62bVj7p9hn9gLgnlNKqYPAYzag/exec";
@@ -732,6 +871,7 @@
           : "送出意願登記表（" + students.length + " 位學生）";
         document.getElementById("add-student").disabled = students.length >= MAX_STUDENTS;
         document.getElementById("max-note").hidden = students.length < MAX_STUDENTS;
+        saveReservationValues();
       }
 
       function studentCard(student, index) {
@@ -1152,6 +1292,12 @@
 
       // 直接 POST 到 Apps Script 的 doPost（不帶 Google 登入狀態，避開多帳號登入的問題）。
       function postViaFetch(body, timeoutMs) {
+        if (reservationClosed()) {
+          showReservationClosed();
+          var closedError = new Error("reservation closed");
+          closedError.reservationClosed = true;
+          return Promise.reject(closedError);
+        }
         if (!window.fetch) return Promise.reject(new Error("no fetch"));
         var controller = window.AbortController ? new AbortController() : null;
         var request = fetch(EXEC_URL, {
@@ -1196,13 +1342,22 @@
 
       function runSubmit(payload) {
         // 同一個送出編號重試，伺服器只會寫入一次。
-        return submitViaFetch(payload).catch(function () {
+        return submitViaFetch(payload).catch(function (error) {
+          if ((error && error.reservationClosed) || reservationClosed()) {
+            var closedError = new Error("reservation closed");
+            closedError.reservationClosed = true;
+            throw closedError;
+          }
           setConfirmStatus("連線較慢，正在重新嘗試…（請勿關閉頁面）");
           return submitViaFetch(payload);
         });
       }
 
       function sendPayload(payload) {
+        if (reservationClosed()) {
+          showReservationClosed();
+          return;
+        }
         if (submitting) return;
         submitting = true;
         document.getElementById("confirm-send").disabled = true;
@@ -1226,7 +1381,12 @@
             closeConfirm();
             showSuccess(result.students || payload.students);
           })
-          .catch(function () {
+          .catch(function (error) {
+            if (error && error.reservationClosed) {
+              closeConfirm();
+              showReservationClosed();
+              return;
+            }
             closeConfirm();
             var banner = document.getElementById("form-error");
             banner.hidden = false;
@@ -1246,6 +1406,10 @@
       }
 
       document.getElementById("add-student").addEventListener("click", function () {
+        if (reservationClosed()) {
+          showReservationClosed();
+          return;
+        }
         if (students.length >= MAX_STUDENTS) return;
         students.push(blankStudent());
         renderStudents();
@@ -1253,6 +1417,10 @@
 
       document.getElementById("reg-form").addEventListener("submit", function (event) {
         event.preventDefault();
+        if (reservationClosed()) {
+          showReservationClosed();
+          return;
+        }
         if (submitting) return;
         clearErrors();
         var parsed = validateClient(collectPayload());
@@ -1276,6 +1444,10 @@
         closeConfirm();
       });
       document.getElementById("confirm-send").addEventListener("click", function () {
+        if (reservationClosed()) {
+          showReservationClosed();
+          return;
+        }
         if (!pendingPayload || submitting) return;
         sendPayload(pendingPayload);
       });
@@ -1332,7 +1504,56 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
+      function reservationInteractionTarget(event) {
+        var target = event.target;
+        if (!(target instanceof Element)) return null;
+        var form = document.getElementById("reg-form");
+        if (form.contains(target)) {
+          var control = target.closest("input, select, textarea, button, label");
+          if (control && form.contains(control)) return control;
+        }
+        if (target.closest("#confirm-send")) return target.closest("#confirm-send");
+        return null;
+      }
+
+      ["pointerdown", "mousedown", "touchstart", "focusin", "click", "keydown", "beforeinput", "input", "change", "paste", "drop"].forEach(function (type) {
+        window.addEventListener(type, function (event) {
+          if (!reservationClosed()) return;
+          if (type === "keydown" && !document.getElementById("closed-modal").hidden) {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              hideReservationClosed();
+              return;
+            }
+            if (event.key === "Tab") {
+              event.preventDefault();
+              document.getElementById("closed-ok").focus({ preventScroll: true });
+              return;
+            }
+          }
+          var control = reservationInteractionTarget(event);
+          if (!control) return;
+          if (type === "keydown" && (event.key === "Tab" || event.key === "Escape")) return;
+          if (control.id === "confirm-send" && type === "click") return; // 由確認送出按鈕本身檢查。
+          if (event.cancelable) event.preventDefault();
+          event.stopImmediatePropagation();
+          showReservationClosed();
+        }, { capture: true, passive: false });
+      });
+
+      ["input", "change"].forEach(function (type) {
+        document.getElementById("reg-form").addEventListener(type, function () {
+          if (!reservationClosed()) saveReservationValues();
+        });
+      });
+
+      document.getElementById("closed-ok").addEventListener("click", hideReservationClosed);
+      document.getElementById("closed-backdrop").addEventListener("click", hideReservationClosed);
+
       renderStudents();
+      saveReservationValues();
+      if (reservationClosed()) markReservationClosed();
     </script>
   </body>
 </html>
